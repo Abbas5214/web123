@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lipa Pochi - Cosmetics Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="./src/index.css">
+
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- Babel Standalone for JSX compilation in browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- EmailJS SDK -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+  <!-- Lucide Icons (Browser version) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Polyfill for lucide-react icons using the vanilla version since we are using UMD
+    const Icon = ({ name, size = 24, color = "currentColor", style, onClick, className }) => {
+      const iconRef = React.useRef(null);
+      useEffect(() => {
+        if (iconRef.current) {
+          lucide.createIcons({ icons: { [name]: true }, nameAttr: 'data-lucide' });
+        }
+      }, [name]);
+      return <i ref={iconRef} data-lucide={name} style={{ width: size, height: size, color, cursor: onClick ? 'pointer' : 'inherit', ...style }} onClick={onClick} className={className}></i>;
+    };
+
+    const products = [
+      { id: 1, category: 'Premium', name: 'Glow Reveal Serum', price: 3500, promo: '20% OFF', image: './src/assets/serum.png', originalPrice: 4200 },
+      { id: 2, category: 'Premium', name: 'Velvet Silk Night Cream', price: 2800, promo: 'Bestseller', image: './src/assets/cream.png', originalPrice: 3500 },
+      { id: 3, category: 'Premium', name: '24k Gold Face Oil', price: 5000, promo: 'Luxury', image: './src/assets/serum.png', originalPrice: 6000 },
+      { id: 4, category: 'Standard', name: 'Rose Water Toner', price: 800, promo: '', image: './src/assets/serum.png', originalPrice: null },
+      { id: 5, category: 'Standard', name: 'Matte Finish Foundation', price: 1500, promo: 'New', image: './src/assets/cream.png', originalPrice: 1800 },
+      { id: 6, category: 'Standard', name: 'Hydrating Lip Balm', price: 400, promo: '', image: './src/assets/cream.png', originalPrice: null },
+      { id: 7, category: 'Standard', name: 'Vitamin C Face Wash', price: 950, promo: '10% OFF', image: './src/assets/serum.png', originalPrice: 1050 },
+      { id: 8, category: 'Standard', name: 'Peachy Tint Blush', price: 1200, promo: '', image: './src/assets/cream.png', originalPrice: null },
+      { id: 9, category: 'Standard', name: 'Liquid Eyeliner Pro', price: 700, promo: '', image: './src/assets/serum.png', originalPrice: null },
+      { id: 10, category: 'Standard', name: 'Nourishing Hair Serum', price: 1800, promo: 'Trending', image: './src/assets/serum.png', originalPrice: 2000 }
+    ];
+
+    const WhatsAppIcon = () => (
+      <svg fill="#25D366" width="24px" height="24px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.52 3.449A11.956 11.956 0 0012 0c-6.627 0-12 5.373-12 12 0 2.112.553 4.148 1.603 5.945L0 24l6.195-1.625A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12 0-3.204-1.248-6.216-3.48-8.551zM12 21.977c-1.789 0-3.543-.48-5.083-1.393l-.364-.216-3.772.989.998-3.678-.237-.376A9.975 9.975 0 012.023 12C2.023 6.494 6.494 2.023 12 2.023 17.506 2.023 21.977 6.494 21.977 12c0 5.506-4.471 9.977-9.977 9.977zm5.485-7.492c-.301-.151-1.78-.88-2.057-.98-.276-.1-.477-.151-.678.151-.201.301-.779.98-1.004 1.18-.225.201-.453.226-.753.076-.301-.151-1.272-.468-2.423-1.496-.895-.8-.999-1.101-1.225-1.402-.224-.301-.024-.464.127-.614.135-.135.301-.351.452-.527.15-.176.2-.301.301-.502.101-.201.051-.376-.024-.527-.075-.15-1.042-2.515-1.428-3.443-.38-.91-.767-.787-1.043-.801-.262-.014-.563-.014-.864-.014-.301 0-.791.113-1.205.565-.414.452-1.582 1.545-1.582 3.766 0 2.221 1.619 4.368 1.845 4.67.226.301 3.193 4.876 7.732 6.837 1.082.467 1.928.746 2.585.955 1.085.344 2.072.295 2.852.179.873-.131 2.686-1.096 3.063-2.152.376-1.055.376-1.958.263-2.152-.112-.194-.413-.3-1.002-.602z" /></svg>
+    );
+
+    const FacebookIcon = () => (
+      <svg fill="#1877F2" width="24px" height="24px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
+    );
+
+    const InstagramIcon = () => (
+      <svg width="24px" height="24px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#f09433" />
+            <stop offset="25%" stopColor="#e6683c" />
+            <stop offset="50%" stopColor="#dc2743" />
+            <stop offset="75%" stopColor="#cc2366" />
+            <stop offset="100%" stopColor="#bc1888" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#ig-grad)" d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.344 3.608 1.319.975.975 1.257 2.242 1.319 3.608.058 1.266.069 1.646.069 4.85s-.012 3.584-.069 4.85c-.062 1.366-.344 2.633-1.319 3.608-.975.975-2.242 1.257-3.608 1.319-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.344-3.608-1.319-.975-.975-1.257-2.242-1.319-3.608C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.062-1.366.344-2.633 1.319-3.608.975-.975 2.242-1.257 3.608-1.319 1.266-.058 1.646-.07 4.85-.07M12 0C8.741 0 8.333.014 7.053.072 2.695.272.272 2.69.072 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.667.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.667-.014 4.948-.072 4.358-.2 6.78-2.618 6.98-6.98.058-1.281.072-1.689.072-4.948 0-3.259-.014-3.667-.072-4.948-.2-4.358-2.618-6.78-6.98-6.98C15.667.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm3.98-10.373a1.44 1.44 0 11-2.88 0 1.44 1.44 0 012.88 0z" />
+      </svg>
+    );
+
+    const ProductCard = ({ product, isAdded, onAdd }) => {
+      return (
+        <div className="product-card">
+          {product.promo && <div className="promo-badge">{product.promo}</div>}
+          <div className={`product-image-container ${product.category === 'Premium' ? 'premium-glow' : ''}`}>
+            <img src={product.image} alt={product.name} className="product-image" />
+          </div>
+          <div className="product-info">
+            <h3 className="product-title">{product.name}</h3>
+            <div className="product-price">
+              Rs. {product.price}
+              {product.originalPrice && <span className="original-price">Rs. {product.originalPrice}</span>}
+            </div>
+            <button
+              className="buy-button"
+              onClick={() => onAdd(product)}
+              style={isAdded ? { background: '#4caf50', borderColor: '#4caf50', color: 'white', boxShadow: '0 0 15px rgba(76, 175, 80, 0.5)' } : {}}
+            >
+              {isAdded ? 'Added! Check Cart' : 'Add to Cart'}
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    function App() {
+      const [cart, setCart] = useState([]);
+      const [isCartOpen, setIsCartOpen] = useState(false);
+      const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+      const [paymentMethod, setPaymentMethod] = useState('cod');
+      const [orderConfirmed, setOrderConfirmed] = useState(false);
+      const [addedItems, setAddedItems] = useState({});
+      const [placedOrders, setPlacedOrders] = useState([]);
+      const [isAdminOrdersOpen, setIsAdminOrdersOpen] = useState(false);
+      const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+      const [adminPasswordInput, setAdminPasswordInput] = useState('');
+      const [formData, setFormData] = useState({
+        name: '',
+        address: '',
+        phone: '',
+        cardNumber: '',
+        expiry: '',
+        cvv: ''
+      });
+
+      const handleAdd = (product) => {
+        setCart(prev => {
+          const existing = prev.find(item => item.id === product.id);
+          if (existing) {
+            return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
+          }
+          return [...prev, { ...product, quantity: 1 }];
+        });
+
+        setAddedItems(prev => ({ ...prev, [product.id]: true }));
+        setTimeout(() => {
+          setAddedItems(prev => ({ ...prev, [product.id]: false }));
+        }, 2000);
+      };
+
+      const removeFromCart = (id) => {
+        setCart(prev => prev.filter(item => item.id !== id));
+        if (cart.length === 1) {
+          setIsCartOpen(false);
+        }
+      };
+
+      const updateOrderStatus = (orderId, newStatus) => {
+        setPlacedOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
+      };
+
+      const updateQuantity = (id, delta) => {
+        setCart(prev => prev.map(item => {
+          if (item.id === id) {
+            const newQuantity = Math.max(1, item.quantity + delta);
+            return { ...item, quantity: newQuantity };
+          }
+          return item;
+        }));
+      };
+
+      const cartTotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+      const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+
+      const handleProceedToCheckout = () => {
+        if (cart.length === 0) return;
+        setIsCartOpen(false);
+        setOrderConfirmed(false);
+        setIsCheckoutOpen(true);
+      };
+
+      const closeCheckout = () => {
+        setIsCheckoutOpen(false);
+        setTimeout(() => {
+          if (orderConfirmed) setCart([]);
+          setOrderConfirmed(false);
+          setPaymentMethod('cod');
+          setFormData({ name: '', address: '', phone: '', cardNumber: '', expiry: '', cvv: '' });
+        }, 300);
+      };
+
+      const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+      };
+
+      const [isSendingOrder, setIsSendingOrder] = useState(false);
+
+      const handleCheckoutSubmit = (e) => {
+        e.preventDefault();
+
+        const newOrder = {
+          id: Date.now(),
+          date: new Date().toLocaleString(),
+          customer: formData,
+          items: cart,
+          total: cartTotal,
+          method: paymentMethod,
+          status: 'Pending'
+        };
+
+        // Prepare order details formatted nicely
+        const orderSummary = cart.map(item => `${item.name} (x${item.quantity}) - Rs. ${item.price * item.quantity}`).join('\n');
+
+        const formSubmitUrl = "https://formsubmit.co/ajax/abbasahmed22a@gmail.com";
+        const emailData = {
+          _subject: `New Order from ${formData.name}`,
+          Name: formData.name,
+          Phone: formData.phone,
+          Address: formData.address,
+          Payment: paymentMethod === 'cod' ? 'Cash on Delivery' : 'Credit/Debit Card',
+          "Order Details": orderSummary,
+          Total: `Rs. ${cartTotal}`
+        };
+
+        if (window.location.protocol === 'file:') {
+          alert("⚠️ WARNING: Emails cannot be sent when opening the file directly (file://). Please use a Local Web Server (like VS Code Live Server) for emails to work.");
+        }
+
+        setIsSendingOrder(true);
+        fetch(formSubmitUrl, {
+          method: "POST",
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(emailData)
+        })
+          .then(response => response.json())
+          .then(data => {
+            setIsSendingOrder(false);
+            setPlacedOrders(prev => [newOrder, ...prev]);
+            setOrderConfirmed(true);
+
+            if (data.success === 'false') {
+              console.error('FormSubmit Error:', data.message);
+              // It will fail if origin is missing/null
+              if (window.location.protocol !== 'file:') {
+                alert("Failed to send email: " + data.message);
+              }
+            } else {
+              console.log('SUCCESS!', data);
+            }
+          })
+          .catch(error => {
+            console.error('FAILED...', error);
+            if (window.location.protocol !== 'file:') {
+              alert('Failed to send order email. Order placed locally.');
+            }
+            setIsSendingOrder(false);
+            setPlacedOrders(prev => [newOrder, ...prev]);
+            setOrderConfirmed(true);
+          });
+      };
+
+      const premiumProducts = products.filter(p => p.category === 'Premium');
+      const standardProducts = products.filter(p => p.category === 'Standard');
+
+      return (
+        <div className="app-container">
+          <header className="glass-header">
+            <div className="logo">Lipa Pochi</div>
+            <nav>
+              <a href="#home">Home</a>
+              <a href="#premium">Premium</a>
+              <a href="#collection">Collection</a>
+            </nav>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+              <div className="header-socials" style={{ display: 'flex', gap: '1rem' }}>
+                <a href="https://wa.me/1234567890" target="_blank" style={{ color: 'var(--text-light)', display: 'flex' }}><WhatsAppIcon /></a>
+                <a href="https://facebook.com" target="_blank" style={{ color: 'var(--text-light)', display: 'flex' }}><FacebookIcon /></a>
+                <a href="https://instagram.com" target="_blank" style={{ color: 'var(--text-light)', display: 'flex' }}><InstagramIcon /></a>
+              </div>
+              {window.location.hash === '#admin' && (
+                <div className="admin-btn" style={{ cursor: 'pointer', fontSize: '0.9rem', color: 'var(--text-muted)' }} onClick={() => setIsAdminOrdersOpen(true)}>
+                  Admin Orders
+                </div>
+              )}
+              <div className="cart-icon" onClick={() => { if (cartCount > 0) setIsCartOpen(true); else alert('Cart is empty!'); }}>
+                <Icon name="shopping-bag" size={20} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                Cart ({cartCount})
+              </div>
+            </div>
+          </header>
+
+          <main>
+            <section id="home" className="hero-section">
+              <div className="hero-content">
+                <h1>Unveil Your <span className="highlight">True Glamour</span></h1>
+                <p>Experience the magic of premium cosmetics. Designed for the modern woman who deserves to shine every single day.</p>
+                <button className="cta-button" onClick={() => document.getElementById('premium').scrollIntoView({ behavior: 'smooth' })}>
+                  Explore Collection
+                </button>
+              </div>
+              <div className="hero-image-container">
+                <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Glamorous cosmetic model" className="hero-model-image" />
+              </div>
+            </section>
+
+            <section id="premium" className="products-section">
+              <h2 className="section-title"><span className="highlight">Premium</span> Category</h2>
+              <div className="product-grid">
+                {premiumProducts.map(product => <ProductCard key={product.id} product={product} isAdded={addedItems[product.id]} onAdd={handleAdd} />)}
+              </div>
+            </section>
+
+            <section id="collection" className="products-section alt-bg">
+              <h2 className="section-title">Daily Glamour Collection</h2>
+              <div className="product-grid">
+                {standardProducts.map(product => <ProductCard key={product.id} product={product} isAdded={addedItems[product.id]} onAdd={handleAdd} />)}
+              </div>
+            </section>
+          </main>
+
+          {/* Footer with Socials and Complaint Box */}
+          <footer className="glass-footer">
+            <div className="footer-content">
+              <div className="footer-brand">
+                <div className="logo">Lipa Pochi</div>
+                <p>Discover Your True Glamour with our premium selection of cosmetics.</p>
+
+                <div className="social-links">
+                  <a href="https://wa.me/1234567890" target="_blank" title="WhatsApp"><WhatsAppIcon /></a>
+                  <a href="https://facebook.com" target="_blank" title="Facebook"><FacebookIcon /></a>
+                  <a href="https://instagram.com" target="_blank" title="Instagram"><InstagramIcon /></a>
+                </div>
+              </div>
+
+              <div className="footer-form">
+                <h3>Contact Us / Complaints</h3>
+                <form onSubmit={(e) => { e.preventDefault(); alert('We have received your message. Thank you!'); e.target.reset(); }}>
+                  <div className="form-group">
+                    <input type="text" placeholder="Your Name" required />
+                  </div>
+                  <div className="form-group">
+                    <input type="email" placeholder="Your Email" required />
+                  </div>
+                  <div className="form-group">
+                    <textarea placeholder="Write your complaint or message here..." rows="3" required></textarea>
+                  </div>
+                  <button type="submit" className="submit-order-btn" style={{ fontSize: '0.9rem', padding: '0.5rem 1rem', width: 'auto' }}>
+                    Send Message
+                  </button>
+                </form>
+              </div>
+            </div>
+            <div className="footer-bottom">
+              &copy; {new Date().getFullYear()} Lipa Pochi Cosmetics. All Rights Reserved.
+            </div>
+          </footer>
+
+          {/* Cart Modal */}
+          <div className={`modal-overlay ${isCartOpen ? 'active' : ''}`}>
+            <div className="checkout-modal cart-modal">
+              <button className="close-btn" onClick={() => setIsCartOpen(false)}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+              <h2 className="modal-title">Your Cart</h2>
+
+              <div className="cart-items-container">
+                {cart.map(item => (
+                  <div className="cart-item" key={item.id}>
+                    <img src={item.image} alt={item.name} className="cart-item-img" />
+                    <div className="cart-item-details">
+                      <h4>{item.name}</h4>
+                      <p className="cart-item-price">Rs. {item.price}</p>
+                    </div>
+                    <div className="cart-item-actions">
+                      <button onClick={() => updateQuantity(item.id, -1)}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      </button>
+                      <span>{item.quantity}</span>
+                      <button onClick={() => updateQuantity(item.id, 1)}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      </button>
+                      <button className="remove-btn" onClick={() => removeFromCart(item.id)}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff1744" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="cart-summary">
+                <div className="cart-total">
+                  <span>Total:</span>
+                  <span className="highlight">Rs. {cartTotal}</span>
+                </div>
+                <button className="submit-order-btn" style={{ width: '100%' }} onClick={handleProceedToCheckout}>
+                  Proceed to Checkout
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Checkout Modal */}
+          <div className={`modal-overlay ${isCheckoutOpen ? 'active' : ''}`}>
+            <div className="checkout-modal">
+              {!orderConfirmed && (
+                <button className="close-btn" onClick={closeCheckout}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              )}
+
+              {orderConfirmed ? (
+                <div style={{ textAlign: 'center', animation: 'slideDown 0.4s ease-out' }}>
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 1.5rem auto' }}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                  <h2 className="modal-title">Order Confirmed!</h2>
+                  <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>
+                    Thank you, {formData.name}. Your order total of <strong>Rs. {cartTotal}</strong> will be shipped to {formData.address}.
+                    {paymentMethod === 'cod' ? ' Please keep exact change ready for the courier.' : ' Payment was processed successfully via Card.'}
+                  </p>
+                  <button className="submit-order-btn" style={{ width: '100%' }} onClick={closeCheckout}>
+                    Continue Shopping
+                  </button>
+                </div>
+              ) : (
+                <React.Fragment>
+                  <h2 className="modal-title">Checkout</h2>
+
+                  <form className="checkout-form" onSubmit={handleCheckoutSubmit}>
+                    <div className="form-group">
+                      <label>Full Name</label>
+                      <input type="text" name="name" required value={formData.name} onChange={handleInputChange} placeholder="E.g. Ayesha Khan" />
+                    </div>
+
+                    <div className="form-group">
+                      <label>Mobile Number</label>
+                      <input type="tel" name="phone" required value={formData.phone} onChange={handleInputChange} placeholder="03XX-XXXXXXX" />
+                    </div>
+
+                    <div className="form-group">
+                      <label>Complete Address</label>
+                      <input type="text" name="address" required value={formData.address} onChange={handleInputChange} placeholder="House, Street, City" />
+                    </div>
+
+                    <div className="form-group">
+                      <label>Payment Method</label>
+                      <div className="payment-options">
+                        <div
+                          className={`payment-card ${paymentMethod === 'cod' ? 'active' : ''}`}
+                          onClick={() => setPaymentMethod('cod')}
+                        >
+                          <h4>Cash on Delivery</h4>
+                          <p>Pay at your doorstep</p>
+                        </div>
+                        <div
+                          className={`payment-card ${paymentMethod === 'card' ? 'active' : ''}`}
+                          onClick={() => setPaymentMethod('card')}
+                        >
+                          <h4>Credit/Debit Card</h4>
+                          <p>Pay securely before delivery</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {paymentMethod === 'card' && (
+                      <div className="form-group slide-down">
+                        <label>Card Details</label>
+                        <input type="text" name="cardNumber" required={paymentMethod === 'card'} value={formData.cardNumber} onChange={handleInputChange} placeholder="XXXX-XXXX-XXXX-XXXX" style={{ marginBottom: '0.5rem' }} />
+                        <div style={{ display: 'flex', gap: '1rem' }}>
+                          <input type="text" name="expiry" required={paymentMethod === 'card'} value={formData.expiry} onChange={handleInputChange} placeholder="MM/YY" style={{ flex: 1 }} />
+                          <input type="text" name="cvv" required={paymentMethod === 'card'} value={formData.cvv} onChange={handleInputChange} placeholder="CVV" style={{ flex: 1 }} />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="checkout-summary-bar">
+                      Total to pay: <strong>Rs. {cartTotal}</strong>
+                    </div>
+
+                    <button type="submit" className="submit-order-btn" disabled={isSendingOrder}>
+                      {isSendingOrder ? 'Processing Order...' : (paymentMethod === 'cod' ? 'Book Order now (COD)' : 'Pay Rs. ' + cartTotal + ' & Order')}
+                    </button>
+                  </form>
+                </React.Fragment>
+              )}
+            </div>
+          </div>
+          {/* Admin Orders Modal */}
+          <div className={`modal-overlay ${isAdminOrdersOpen ? 'active' : ''}`}>
+            <div className="checkout-modal cart-modal" style={{ maxWidth: '800px' }}>
+              <button className="close-btn" onClick={() => setIsAdminOrdersOpen(false)}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+              <h2 className="modal-title">Admin Dashboard</h2>
+
+              {!isAdminAuthenticated ? (
+                <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '1rem', display: 'inline-block' }}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  <h3>Authentication Required</h3>
+                  <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Please enter the admin password to view recent orders.</p>
+                  <form onSubmit={(e) => {
+                    e.preventDefault();
+                    if (adminPasswordInput === 'admin123') {
+                      setIsAdminAuthenticated(true);
+                      setAdminPasswordInput('');
+                    } else {
+                      alert('Incorrect password!');
+                    }
+                  }}>
+                    <input
+                      type="password"
+                      value={adminPasswordInput}
+                      onChange={(e) => setAdminPasswordInput(e.target.value)}
+                      placeholder="Enter Password"
+                      style={{ padding: '0.8rem', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'var(--glass-bg)', color: 'white', marginBottom: '1rem', width: '100%', maxWidth: '300px' }}
+                    />
+                    <br />
+                    <button type="submit" className="submit-order-btn" style={{ width: 'auto', padding: '0.8rem 2rem' }}>Login</button>
+                  </form>
+                </div>
+              ) : (
+                <div className="cart-items-container" style={{ maxHeight: '60vh', overflowY: 'auto', paddingRight: '1rem' }}>
+                  <h3 style={{ marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>Recent Orders</h3>
+                  {placedOrders.length === 0 ? (
+                    <p style={{ textAlign: 'center', color: 'var(--text-muted)' }}>No orders have been placed yet in this session.</p>
+                  ) : (
+                    placedOrders.map(order => (
+                      <div key={order.id} style={{ background: 'var(--glass-bg)', padding: '1rem', borderRadius: '10px', marginBottom: '1rem', border: '1px solid var(--glass-border)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>
+                          <div><strong>Order ID:</strong> #{order.id}</div>
+                          <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{order.date}</div>
+                        </div>
+                        <div style={{ marginBottom: '0.5rem' }}>
+                          <div><strong>Customer:</strong> {order.customer.name}</div>
+                          <div><strong>Phone:</strong> {order.customer.phone}</div>
+                          <div><strong>Address:</strong> {order.customer.address}</div>
+                          <div><strong>Method:</strong> {order.method === 'cod' ? 'Cash on Delivery' : 'Card'}</div>
+                        </div>
+                        <div>
+                          <strong>Items:</strong>
+                          <ul style={{ listStyle: 'none', margin: '0.5rem 0', padding: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                            {order.items.map(item => (
+                              <li key={item.id}>- {item.quantity}x {item.name} (Rs. {item.price * item.quantity})</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div style={{ textAlign: 'right', color: 'var(--primary-color)', fontWeight: 'bold', fontSize: '1.2rem' }}>
+                          Total: Rs. {order.total}
+                        </div>
+                        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem', alignItems: 'center' }}>
+                          <span style={{ padding: '0.3rem 0.8rem', borderRadius: '15px', fontSize: '0.8rem', fontWeight: 'bold', background: order.status === 'Pending' ? '#ff9800' : order.status === 'Confirmed' ? '#2196f3' : '#4caf50', color: 'white' }}>
+                            {order.status}
+                          </span>
+                          <div style={{ flex: 1 }}></div>
+                          {order.status === 'Pending' && (
+                            <button onClick={() => updateOrderStatus(order.id, 'Confirmed')} style={{ padding: '0.3rem 0.8rem', background: '#2196f3', border: 'none', color: 'white', borderRadius: '5px', cursor: 'pointer', fontSize: '0.8rem' }}>Confirm</button>
+                          )}
+                          {(order.status === 'Pending' || order.status === 'Confirmed') && (
+                            <button onClick={() => updateOrderStatus(order.id, 'Done')} style={{ padding: '0.3rem 0.8rem', background: '#4caf50', border: 'none', color: 'white', borderRadius: '5px', cursor: 'pointer', fontSize: '0.8rem' }}>Mark as Done</button>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    );
+  </script>
+  <script>
+    // Initialize icons that might not be caught by React ref
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+
+</html>
